@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe ML Básico con Scikit-learn</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #c52c45;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .cedula {
+            font-weight: bold;
+            font-size: 1.1em;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        .Nombre {
+            font-weight: bold;
+            font-size: 1.1em;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        
+        .carrera {
+            text-align: center;
+            flex-grow: 1;
+        }
+        
+        .carrera h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+        
+        .carrera p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            gap: 30px;
+        }
+        
+        .sidebar {
+            flex: 0 0 280px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .sidebar h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sidebar h3 i {
+            color: var(--secondary);
+        }
+        
+        .indice {
+            list-style-type: none;
+        }
+        
+        .indice li {
+            margin-bottom: 12px;
+            padding-left: 10px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .indice li:hover {
+            border-left: 3px solid var(--secondary);
+        }
+        
+        .indice a {
+            text-decoration: none;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s;
+        }
+        
+        .indice a:hover {
+            color: var(--secondary);
+        }
+        
+        .indice a i {
+            font-size: 0.8em;
+            color: var(--secondary);
+        }
+        
+        .content {
+            flex: 1;
+        }
+        
+        .informe {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: var(--secondary);
+        }
+        
+        h3 {
+            color: var(--primary);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        .code-block {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            border-left: 4px solid var(--secondary);
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        
+        .code-comment {
+            color: #a0aec0;
+        }
+        
+        .highlight {
+            background-color: #fffacd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .conclusion {
+            background: linear-gradient(135deg, #e8f4fc, #d4edfa);
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+            border-left: 5px solid var(--secondary);
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin: 20px 0;
+            border-top: 4px solid var(--secondary);
+        }
+        
+        .card h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h4 i {
+            color: var(--secondary);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--dark));
+            color: white;
+            margin-top: 30px;
+        }
+        
+        .footer p {
+            text-align: center;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--secondary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .back-to-top:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .cedula {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+                <div class="Nombre">Nombre: Enmanuel Torres</div>
+            <div class="cedula">Cédula: 27.841.823</div>
+            <div class="carrera">
+                <h1>Inteligencia Artificial</h1>
+                <p>Informe: Machine Learning Básico con Scikit-learn</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <aside class="sidebar">
+            <h3><i class="fas fa-list-ul"></i> Índice del Informe</h3>
+            <ul class="indice">
+                <li><a href="#introduccion"><i class="fas fa-chevron-right"></i> Introducción</a></li>
+                <li><a href="#que-es"><i class="fas fa-chevron-right"></i> ¿Qué es Scikit-learn?</a></li>
+                <li><a href="#caracteristicas"><i class="fas fa-chevron-right"></i> Características principales</a></li>
+                <li><a href="#flujo-trabajo"><i class="fas fa-chevron-right"></i> Flujo de trabajo</a></li>
+                <li><a href="#ejemplo"><i class="fas fa-chevron-right"></i> Ejemplo práctico</a></li>
+                <li><a href="#algoritmos"><i class="fas fa-chevron-right"></i> Algoritmos principales</a></li>
+                <li><a href="#ventajas"><i class="fas fa-chevron-right"></i> Ventajas y desventajas</a></li>
+                <li><a href="#conclusion"><i class="fas fa-chevron-right"></i> Conclusión</a></li>
+            </ul>
+        </aside>
+        
+        <main class="content">
+            <div class="informe">
+                <h2 id="introduccion"><i class="fas fa-play-circle"></i> Introducción a Machine Learning con Scikit-learn</h2>
+                
+                <p>Scikit-learn es una de las bibliotecas más populares de Python para machine learning. Proporciona herramientas simples y eficientes para el análisis predictivo de datos, siendo accesible para todos y reusable en diversos contextos. Esta biblioteca se ha convertido en el estándar de facto para la implementación de algoritmos de aprendizaje automático en Python.</p>
+                
+                <div class="card">
+                    <h4><i class="fas fa-lightbulb"></i> Datos interesantes</h4>
+                    <p>Scikit-learn fue inicialmente desarrollado por David Cournapeau como un proyecto de Google Summer of Code en 2007. Desde entonces, ha crecido hasta convertirse en uno de los proyectos de código abierto más importantes en el ámbito de la inteligencia artificial.</p>
+                </div>
+                
+                <h3 id="que-es">¿Qué es Scikit-learn?</h3>
+                <p>Scikit-learn es una biblioteca de código abierto que contiene numerosos algoritmos de machine learning, desde clasificación, regresión y clustering hasta reducción de dimensionalidad y selección de modelos. Está construida sobre NumPy, SciPy y matplotlib, lo que la hace compatible con el ecosistema científico de Python.</p>
+                
+                <h3 id="caracteristicas">Características principales</h3>
+                <ul>
+                    <li><span class="highlight">Interfaz simple y consistente</span> para múltiples algoritmos</li>
+                    <li><span class="highlight">Documentación extensa</span> y ejemplos prácticos</li>
+                    <li><span class="highlight">Alto rendimiento</span> para tareas de aprendizaje automático</li>
+                    <li>Integración con el ecosistema científico de Python (NumPy, SciPy, pandas)</li>
+                    <li><span class="highlight">Licencia BSD</span> de código abierto</li>
+                    <li>Amplia comunidad de desarrolladores y usuarios</li>
+                </ul>
+                
+                <h3 id="flujo-trabajo">Flujo de trabajo típico en Scikit-learn</h3>
+                <ol>
+                    <li><span class="highlight">Carga y preparación de datos</span>: Importar y limpiar los datos</li>
+                    <li><span class="highlight">División en conjuntos</span>: Entrenamiento y prueba</li>
+                    <li><span class="highlight">Selección y entrenamiento del modelo</span>: Elegir el algoritmo adecuado</li>
+                    <li><span class="highlight">Evaluación del modelo</span>: Medir el rendimiento</li>
+                    <li><span class="highlight">Ajuste de hiperparámetros</span>: Optimizar el modelo</li>
+                    <li><span class="highlight">Predicción con nuevos datos</span>: Usar el modelo entrenado</li>
+                </ol>
+                
+                <h3 id="ejemplo">Ejemplo básico: Clasificación con el dataset Iris</h3>
+                <p>A continuación se muestra un ejemplo básico de clasificación utilizando el dataset Iris y el algoritmo de Support Vector Machine (SVM):</p>
+                
+                <div class="code-block">
+<span class="code-comment"># Importar las bibliotecas necesarias</span><br>
+from sklearn import datasets<br>
+from sklearn.model_selection import train_test_split<br>
+from sklearn.svm import SVC<br>
+from sklearn.metrics import accuracy_score<br>
+<br>
+<span class="code-comment"># Cargar el dataset Iris</span><br>
+iris = datasets.load_iris()<br>
+X = iris.data  <span class="code-comment"># Características</span><br>
+y = iris.target  <span class="code-comment"># Etiquetas</span><br>
+<br>
+<span class="code-comment"># Dividir en conjunto de entrenamiento y prueba</span><br>
+X_train, X_test, y_train, y_test = train_test_split(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;X, y, test_size=0.3, random_state=42<br>
+)<br>
+<br>
+<span class="code-comment"># Crear y entrenar el modelo SVM</span><br>
+modelo = SVC(kernel='linear')<br>
+modelo.fit(X_train, y_train)<br>
+<br>
+<span class="code-comment"># Realizar predicciones</span><br>
+y_pred = modelo.predict(X_test)<br>
+<br>
+<span class="code-comment"># Evaluar el modelo</span><br>
+precision = accuracy_score(y_test, y_pred)<br>
+print(f"Precisión del modelo: {precision:.2f}")
+                </div>
+                
+                <h3 id="algoritmos">Algoritmos principales en Scikit-learn</h3>
+                
+                <div class="card">
+                    <h4><i class="fas fa-project-diagram"></i> Clasificación</h4>
+                    <p>SVM, K-NN, Árboles de Decisión, Random Forest, Naive Bayes, Redes Neuronales</p>
+                </div>
+                
+                <div class="card">
+                    <h4><i class="fas fa-chart-line"></i> Regresión</h4>
+                    <p>Regresión Lineal, Ridge, Lasso, SVR, Regresión Polinomial, Elastic Net</p>
+                </div>
+                
+                <div class="card">
+                    <h4><i class="fas fa-object-group"></i> Clustering</h4>
+                    <p>K-Means, DBSCAN, Agglomerative Clustering, Mean Shift, Spectral Clustering</p>
+                </div>
+                
+                <div class="card">
+                    <h4><i class="fas fa-compress-alt"></i> Reducción de dimensionalidad</h4>
+                    <p>PCA, t-SNE, LDA, Factor Analysis, Isomap, UMAP</p>
+                </div>
+                
+                <div class="card">
+                    <h4><i class="fas fa-tools"></i> Preprocesamiento</h4>
+                    <p>StandardScaler, MinMaxScaler, OneHotEncoder, Imputer, PolynomialFeatures</p>
+                </div>
+                
+                <h3 id="ventajas">Ventajas y desventajas</h3>
+                
+                <div class="card">
+                    <h4><i class="fas fa-thumbs-up"></i> Ventajas</h4>
+                    <ul>
+                        <li>Fácil de usar para principiantes</li>
+                        <li>Amplia documentación y ejemplos</li>
+                        <li>Comunidad activa y soporte</li>
+                        <li>Integración con otras bibliotecas de Python</li>
+                        <li>Implementación eficiente de algoritmos</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h4><i class="fas fa-thumbs-down"></i> Desventajas</h4>
+                    <ul>
+                        <li>Limitado para aprendizaje profundo (Deep Learning)</li>
+                        <li>Menos flexible que otras bibliotecas para modelos personalizados</li>
+                        <li>No es ideal para procesamiento de lenguaje natural (NLP) avanzado</li>
+                        <li>Limitaciones en el manejo de datos a gran escala sin ajustes</li>
+                    </ul>
+                </div>
+                
+                <div class="conclusion" id="conclusion">
+                    <h3><i class="fas fa-check-circle"></i> Conclusión</h3>
+                    <p>Scikit-learn es una herramienta fundamental para cualquier persona que desee adentrarse en el mundo del machine learning. Su diseño intuitivo y su amplia gama de algoritmos la convierten en la opción ideal para implementar soluciones de IA de manera rápida y eficiente. A medida que se profundiza en el estudio de la inteligencia artificial, el dominio de Scikit-learn se vuelve cada vez más valioso.</p>
+                    <p>Si bien existen limitaciones para problemas más complejos que requieren aprendizaje profundo, Scikit-learn sigue siendo la biblioteca de referencia para la mayoría de las tareas de machine learning tradicional, ofreciendo un equilibrio perfecto entre facilidad de uso y potencia.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <a href="#" class="back-to-top" id="backToTop">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+    
+    <div class="footer">
+        <p>Informe de Machine Learning Básico con Scikit-learn - Inteligencia Artificial</p>
+        
+    </div>
+
+    <script>
+        // Botón para volver al inicio
+        const backToTopButton = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.add('visible');
+            } else {
+                backToTopButton.classList.remove('visible');
+            }
+        });
+        
+        // Navegación suave para el índice
+        document.querySelectorAll('.indice a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                window.scrollTo({
+                    top: targetElement.offsetTop - 100,
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // Efecto de resaltado al hacer scroll
+        const sections = document.querySelectorAll('h2, h3');
+        
+        const highlightOnScroll = () => {
+            const scrollPosition = window.pageYOffset;
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 150;
+                const sectionHeight = section.clientHeight;
+                const sectionId = section.getAttribute('id');
+                
+                if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                    document.querySelector(`.indice a[href="#${sectionId}"]`).style.color = '#3498db';
+                    document.querySelector(`.indice a[href="#${sectionId}"]`).style.fontWeight = 'bold';
+                } else {
+                    document.querySelector(`.indice a[href="#${sectionId}"]`).style.color = '';
+                    document.querySelector(`.indice a[href="#${sectionId}"]`).style.fontWeight = '';
+                }
+            });
+        };
+        
+        window.addEventListener('scroll', highlightOnScroll);
+    </script>
+</body>
+</html>
